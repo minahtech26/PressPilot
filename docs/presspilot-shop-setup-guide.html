@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PressPilot Shop Setup &amp; User Guide</title>
+  <style>
+    :root {
+      --ink: #20372d;
+      --muted: #64746a;
+      --green: #277451;
+      --pale: #edf5ef;
+      --line: #dce7de;
+      --gold: #efb95c;
+      --paper: #fff;
+    }
+    * { box-sizing: border-box; }
+    @page { size: A4; margin: 0; }
+    html, body { margin: 0; padding: 0; background: #e8eee9; color: var(--ink); font-family: "Segoe UI", Arial, sans-serif; }
+    .page {
+      width: 210mm;
+      height: 297mm;
+      position: relative;
+      overflow: hidden;
+      margin: 12px auto;
+      padding: 17mm 17mm 18mm;
+      background: var(--paper);
+      page-break-after: always;
+    }
+    .page:last-child { page-break-after: auto; }
+    .topline { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--line); color: #78877d; font-size: 8pt; letter-spacing: 1.1px; text-transform: uppercase; }
+    .topline strong { color: var(--green); letter-spacing: .5px; }
+    .page-content { padding-bottom: 14mm; }
+    .page-footer { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; display: flex; justify-content: space-between; padding-top: 6px; border-top: 1px solid var(--line); color: #849087; font-size: 8pt; }
+    .eyebrow { margin: 15px 0 5px; color: var(--green); font-size: 8pt; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 9px; color: var(--ink); font-size: 27pt; line-height: 1.08; letter-spacing: -.8px; }
+    h2 { margin: 17px 0 7px; color: var(--ink); font-size: 15pt; line-height: 1.2; }
+    h3 { margin: 0 0 4px; color: var(--ink); font-size: 10.5pt; }
+    p { color: var(--muted); font-size: 9.5pt; line-height: 1.48; }
+    .lead { max-width: 154mm; margin-bottom: 14px; font-size: 11pt; }
+    .cover { display: flex; flex-direction: column; justify-content: space-between; padding: 18mm; background: linear-gradient(145deg, #102d25 0%, #174638 58%, #236447 100%); color: #fff; }
+    .cover .cover-label { color: #b7d9bb; font-size: 9pt; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .cover-logo { width: 112mm; height: 62mm; display: flex; align-items: center; justify-content: center; margin: 12mm auto 15mm; padding: 7mm; border: 1px solid #ffffff36; border-radius: 16px; background: #0c251edb; }
+    .cover-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .cover h1 { max-width: 155mm; margin: 0 0 12px; color: #fff; font-size: 38pt; line-height: 1.04; letter-spacing: -1.2px; }
+    .cover .cover-lead { max-width: 145mm; color: #d5e7db; font-size: 13pt; line-height: 1.5; }
+    .cover .cover-meta { padding-top: 12px; border-top: 1px solid #ffffff42; color: #c3d9cd; font-size: 9pt; line-height: 1.6; }
+    .cover .cover-meta strong { color: #fff; }
+    .cover .cover-bottom { display: flex; justify-content: space-between; align-items: end; color: #b9d1c3; font-size: 8.5pt; letter-spacing: .4px; }
+    .cover .cover-bottom strong { color: #d5ee8a; }
+    .callout { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--green); border-radius: 0 7px 7px 0; background: var(--pale); color: #3e594b; font-size: 9pt; line-height: 1.45; }
+    .callout strong { color: var(--ink); }
+    .callout.warn { border-color: #db9a36; background: #fff7e8; color: #765a2c; }
+    .steps { display: grid; gap: 8px; margin: 10px 0; }
+    .step { display: grid; grid-template-columns: 29px 1fr; gap: 9px; align-items: start; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+    .step-num { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: #fff; font-size: 9pt; font-weight: 800; }
+    .step p { margin: 2px 0 0; font-size: 8.8pt; line-height: 1.4; }
+    .step strong { color: var(--ink); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .card { padding: 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; }
+    .card p { margin: 0; font-size: 8.5pt; line-height: 1.4; }
+    .card .card-mark { display: inline-grid; width: 24px; height: 24px; place-items: center; margin-bottom: 6px; border-radius: 7px; background: var(--pale); color: var(--green); font-size: 10pt; font-weight: 800; }
+    .mini-list { margin: 5px 0 0; padding-left: 16px; color: var(--muted); font-size: 8.8pt; line-height: 1.48; }
+    .mini-list li { margin: 3px 0; }
+    .role-table, .trouble-table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 8.3pt; }
+    .role-table th, .role-table td, .trouble-table th, .trouble-table td { padding: 7px 8px; border: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.35; }
+    .role-table th, .trouble-table th { background: var(--pale); color: var(--ink); font-size: 8pt; }
+    .role-table td:first-child { width: 24%; color: var(--ink); font-weight: 700; }
+    .flow { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0; padding: 13px 10px; border-radius: 10px; background: #eff6f0; }
+    .flow span { padding: 8px 10px; border: 1px solid #cfe0d1; border-radius: 7px; background: #fff; color: #315945; font-size: 8.5pt; font-weight: 700; text-align: center; }
+    .flow b { color: #78a582; font-size: 12pt; }
+    .url-box { overflow-wrap: anywhere; margin: 8px 0; padding: 9px 11px; border: 1px dashed #9abc9f; border-radius: 7px; background: #f7fbf7; color: #315945; font-family: Consolas, monospace; font-size: 8.5pt; }
+    .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin: 10px 0; }
+    .check { display: flex; gap: 7px; align-items: flex-start; color: #526359; font-size: 8.7pt; line-height: 1.38; }
+    .check i { flex: 0 0 14px; width: 14px; height: 14px; border: 1.3px solid #85a88b; border-radius: 3px; }
+    .small-note { margin-top: 7px; color: #829087; font-size: 8pt; line-height: 1.4; }
+    .keep-together { break-inside: avoid; }
+    @media print {
+      html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .page { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="page cover">
+    <div>
+      <div class="cover-label">A practical guide for shop owners &amp; teams</div>
+      <div class="cover-logo"><img src="../public/PressPilot%20logo.png" alt="PressPilot"></div>
+      <h1>Set up your shop.<br>Start serving.</h1>
+      <p class="cover-lead">A clear, step-by-step guide to creating your workspace, publishing your menu, using table QR codes, managing orders, and completing billing.</p>
+    </div>
+    <div class="cover-meta"><strong>Inside:</strong> account setup · shop profile · menu &amp; products · tables &amp; QR · customer ordering · orders &amp; kitchen · billing · inventory · reports</div>
+    <div class="cover-bottom"><span>SHOP SETUP &amp; USER GUIDE</span><strong>PRESSPILOT · SCAN · ORDER · ENJOY</strong></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Start here</span></div>
+    <div class="page-content">
+      <p class="eyebrow">01 · FIRST DAY</p>
+      <h1>Your workspace, from zero to ready</h1>
+      <p class="lead">PressPilot brings your digital menu, customer orders, tables, kitchen workflow, and payment records together. You can set up the essentials first, then add optional tools as your team is ready.</p>
+
+      <div class="callout"><strong>Before you begin:</strong> get the PressPilot website address from your administrator, choose the email address that will own the shop, and have your shop name, contact number, and address ready. You do not need to configure databases or software code to create a shop in an already-running PressPilot site.</div>
+
+      <h2>Create your account</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Open PressPilot and choose “Create account”</h3><p>Enter your name, a working email address, and a password of at least 8 characters.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Confirm your email if asked</h3><p>If email confirmation is enabled, open the message from PressPilot, confirm the account, then return to the site and sign in.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Sign in</h3><p>Use your email and password. If you forget the password, use “Forgot password?” to request a reset link.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Create your shop workspace</h3><p>Enter a shop name (required), plus the shop phone, email, and address. Select <strong>Create shop workspace</strong>. PressPilot creates the workspace and opens its dashboard.</p></div></div>
+      </div>
+
+      <h2>Understand the dashboard</h2>
+      <div class="flow"><span>Overview</span><b>›</b><span>Menu &amp; tables</span><b>›</b><span>Orders</span><b>›</b><span>Billing &amp; reports</span></div>
+      <p>The left navigation opens each workspace area. The Overview page includes a quick-start checklist; select <strong>Continue setup</strong> or a checklist item to jump to the next task. On phones, open the navigation using the menu button.</p>
+      <div class="callout warn"><strong>Team access:</strong> the dashboard currently shows Team as “Next”; inviting or changing staff accounts is not a self-service setup step yet. The first person who creates the shop is its owner. Ask your PressPilot administrator about adding staff.</div>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>02 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Workspace essentials</span></div>
+    <div class="page-content">
+      <p class="eyebrow">02 · SHOP PROFILE</p>
+      <h1>Make the workspace yours</h1>
+      <p class="lead">Shop settings control how your business is identified to staff and customers. Complete the contact details before you print table QR codes or share your public menu.</p>
+
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Open Shop settings</h3><p>Choose <strong>Shop settings</strong> from the left navigation. Your shop name, phone, email, address, and currency are shown here.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Review contact details</h3><p>Choose <strong>Edit details</strong>, update the shop name and contact information, then save. Use a phone number customers can call; it is also used for the optional customer-initiated SMS order message.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Add your shop logo and menu banner</h3><p>Upload a JPG, PNG, or WebP image up to 5 MB. The logo and wide banner appear on the public customer menu. Save changes to publish them.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Copy your public menu link</h3><p>Find <strong>Public menu URL</strong> near the bottom of Shop settings. Open it in a new browser tab to preview the customer-facing menu.</p></div></div>
+      </div>
+
+      <div class="url-box">https://your-presspilot-site/menu/your-shop-slug</div>
+      <p class="small-note">The address above is an example format. Use the exact public menu URL displayed in your own Shop settings. Each shop gets its own unique link.</p>
+
+      <h2>Who can use each area?</h2>
+      <table class="role-table">
+        <thead><tr><th>Workspace role</th><th>Typical access in PressPilot</th></tr></thead>
+        <tbody>
+          <tr><td>Owner</td><td>Shop settings, menu, tables, orders, billing, inventory, and reports.</td></tr>
+          <tr><td>Manager</td><td>Shop operations including menu, tables, orders, billing, inventory, and reports.</td></tr>
+          <tr><td>Cashier</td><td>Order handling, cancellations, and billing/payment recording; inventory and reports are restricted.</td></tr>
+          <tr><td>Kitchen</td><td>Kitchen ticket workflow. Billing and financial areas are restricted.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><strong>Keep access safe:</strong> use your own account, choose a strong password, and sign out on shared devices. The dashboard scopes shop data to the signed-in member’s workspace.</div>
+
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>03 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Menu &amp; products</span></div>
+    <div class="page-content">
+      <p class="eyebrow">03 · BUILD YOUR MENU</p>
+      <h1>Add categories and products</h1>
+      <p class="lead">Customers only see products that are available. Organize items into clear categories, enter correct prices, and check the public menu before sharing it.</p>
+
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Open Menu</h3><p>Choose <strong>Menu</strong> (shown as “Menu &amp; products” in the page). The left panel is for categories; the right panel lists products.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Create categories</h3><p>Enter a category name such as <em>Fresh juices</em> and, optionally, a short description. Select <strong>Add category</strong>. Create enough categories to make browsing easy.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Add a product</h3><p>Select <strong>Add product</strong>. Enter the product name, choose its category, and enter the base price. SKU and description are optional.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Set size variants</h3><p>For size-based pricing, enter one size per line in <strong>Name: price</strong> format, for example <em>Small: 80</em>, <em>Medium: 120</em>, <em>Large: 160</em>. Leave blank when there is one price.</p></div></div>
+        <div class="step"><span class="step-num">5</span><div><h3>Add a photo and publish</h3><p>Optionally choose a JPG, PNG, or WebP product photo up to 5 MB. Keep <strong>Available on menu</strong> checked to show the product. Use <strong>Featured</strong> to highlight a favorite, then select <strong>Add product</strong>.</p></div></div>
+        <div class="step"><span class="step-num">6</span><div><h3>Repeat, then preview</h3><p>Repeat for your menu items. Use <strong>Edit</strong> to correct details later. Open your public menu link and confirm names, photos, variants, and prices look right on a phone.</p></div></div>
+      </div>
+
+      <h2>Menu behavior customers will see</h2>
+      <div class="two-col">
+        <div class="card"><h3>Browse and search</h3><p>Customers can filter menu categories and search product names and descriptions.</p></div>
+        <div class="card"><h3>Choose and customize</h3><p>Customers select a size and any available product customizations, then add items to their cart.</p></div>
+        <div class="card"><h3>Unavailable items</h3><p>Turn off <strong>Available on menu</strong> to hide an item without deleting it. Re-enable it when ready to sell again.</p></div>
+        <div class="card"><h3>Final order amount</h3><p>The menu shows an estimate. PressPilot verifies the order total when the customer submits the order.</p></div>
+      </div>
+      <div class="callout warn"><strong>Price check:</strong> variants must be entered as a name, colon, and number on each line. Review the saved menu and place a test order to confirm the amount before you go live.</div>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>04 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Tables &amp; QR codes</span></div>
+    <div class="page-content">
+      <p class="eyebrow">04 · SET UP DINE-IN</p>
+      <h1>Create tables and QR codes</h1>
+      <p class="lead">Every active table has its own QR code. Scanning it opens your shop’s public menu and identifies the customer’s table with the order.</p>
+
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Open Tables &amp; QR</h3><p>Select <strong>Tables &amp; QR</strong> from the left navigation.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Add the first table</h3><p>Enter a short table name (for example, <em>Window seat</em>) and its table number (for example, <em>01</em>). Select <strong>Add table</strong>. Repeat for each dine-in table.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Download or print the codes</h3><p>Select <strong>Download</strong> on a table card to save its QR image. Or select <strong>Print all QR codes</strong> to print active tables together.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Place each code at the matching table</h3><p>Print at a size phones can scan. Label each print with the table number and keep it at the matching table. Do not swap codes between tables.</p></div></div>
+        <div class="step"><span class="step-num">5</span><div><h3>Test every printed code</h3><p>Use a phone camera to scan it. Confirm the correct shop menu opens and that the page identifies the correct table before customers use it.</p></div></div>
+      </div>
+
+      <div class="flow"><span>Table 01 QR</span><b>→</b><span>Shop menu<br>+ Table 01</span><b>→</b><span>Order appears<br>in dashboard</span></div>
+
+      <h2>Manage tables safely</h2>
+      <ul class="mini-list">
+        <li><strong>Edit</strong> the table name or number if the label changes.</li>
+        <li><strong>Deactivate</strong> a table to pause its QR code; that code will stop accepting orders.</li>
+        <li>Inactive tables can be reactivated or removed. Active table cards also show outstanding amounts when a bill is due.</li>
+        <li>The public menu link is also available in Shop settings for pickup customers or for sharing online.</li>
+      </ul>
+
+      <div class="callout"><strong>Printer tip:</strong> use the individual download if you want to design table cards, or print all codes for a quick test. Always scan the final printed copy—small prints, glare, or low ink can make codes hard to read.</div>
+
+      <h2>What happens after scanning?</h2>
+      <p>A table QR code includes that table’s identifier. The customer browses the same menu as pickup guests, but the order is submitted as a table order. Staff can identify the table in Orders and the Kitchen display. Customers are told to settle the bill with staff.</p>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>05 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Customer ordering</span></div>
+    <div class="page-content">
+      <p class="eyebrow">05 · CUSTOMER JOURNEY</p>
+      <h1>From menu to submitted order</h1>
+      <p class="lead">A customer can order from a table QR code or from your public menu link. The app builds the cart and sends the submitted order to your shop workspace.</p>
+
+      <div class="flow"><span>Scan QR<br>or open link</span><b>›</b><span>Browse<br>menu</span><b>›</b><span>Customize<br>and add</span><b>›</b><span>Confirm<br>order</span></div>
+
+      <h2>What the customer does</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Browse</h3><p>Choose a category or search the menu. Available items show their descriptions, photos, and prices.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Choose options and add to cart</h3><p>Select a size and any customization options, then add the item. The customer can adjust quantities or remove items in the cart.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Review checkout</h3><p>The cart shows the subtotal, any displayed tax estimate, and estimated total. Table orders include a note that payment is settled with staff.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Place order</h3><p>Optionally add a note such as an allergy or special instruction, then submit. PressPilot verifies prices and creates an order number and confirmation screen.</p></div></div>
+      </div>
+
+      <h2>Optional customer features</h2>
+      <div class="two-col">
+        <div class="card"><span class="card-mark">★</span><h3>Visit rewards</h3><p>Customers may opt in by entering their name and phone number. The page shows completed visits at this shop. After five completed visits, the customer sees a surprise message for the next visit. Participation is optional.</p></div>
+        <div class="card"><span class="card-mark">SMS</span><h3>Order SMS to the shop</h3><p>If enabled at checkout and a shop phone is saved, the customer’s SMS app opens with order number, items, quantities, and total. The customer must review and tap <strong>Send</strong>; PressPilot does not send an SMS automatically.</p></div>
+      </div>
+      <div class="callout warn"><strong>Privacy and rewards:</strong> customers can order as guests without providing reward details. Phone numbers are not verified; visit rewards count completed orders at that shop using the phone number entered.</div>
+
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>06 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Orders &amp; kitchen</span></div>
+    <div class="page-content">
+      <p class="eyebrow">06 · SERVICE WORKFLOW</p>
+      <h1>Keep orders moving</h1>
+      <p class="lead">Orders update live in the workspace. Use Orders for the full order desk and Kitchen for a focused preparation board.</p>
+
+      <h2>Orders page</h2>
+      <ul class="mini-list">
+        <li>Filter orders by status and search by order number, customer, table, or product.</li>
+        <li>Open <strong>Details</strong> to review items, selected options, customer notes, totals, payment status, and order history.</li>
+        <li>New orders can be accepted. Active orders can be completed by an authorized non-kitchen user when the shop's workflow allows it.</li>
+        <li>Authorized staff can cancel eligible orders and save a reason.</li>
+        <li>Payment badges use green for paid, yellow for partial/payment pending, red for unpaid, and gray for refunded.</li>
+        <li>Served or completed unpaid orders can be invoiced from the order card with <strong>Create invoice &amp; bill</strong>.</li>
+      </ul>
+
+      <h2>Kitchen display</h2>
+      <div class="flow"><span>Incoming<br>Accept order</span><b>›</b><span>On the line<br>Start preparing</span><b>›</b><span>Ready<br>Mark ready</span><b>›</b><span>Staff<br>Complete order</span></div>
+      <p>The Kitchen page groups active tickets into Incoming, On the line, and Ready. Tickets show items, variants, customizations, instructions, customer notes, table number, and elapsed time. The kitchen role advances tickets to Ready; staff then handles service and completion.</p>
+
+      <h2>New-order sound and notifications</h2>
+      <div class="two-col">
+        <div class="card"><h3>Sound</h3><p>The dashboard order alert is on by default. Use the speaker control in the top bar, Orders, or Kitchen to switch it on or off. Check browser/site audio and device volume if you cannot hear it.</p></div>
+        <div class="card"><h3>Notifications</h3><p>Open the bell or Notifications page to review order and shop updates. Mark one notification or all notifications as read. Select <strong>View order</strong> to open Orders.</p></div>
+      </div>
+      <div class="callout"><strong>Recommended routine:</strong> keep Orders or Kitchen open on a staffed device, accept new orders promptly, move tickets through preparation, and mark completion only when the order has been handed off or served.</div>
+
+      <h2>Status words at a glance</h2>
+      <div class="three-col">
+        <div class="card"><h3>New / Accepted</h3><p>Received by the shop / acknowledged by staff.</p></div>
+        <div class="card"><h3>Preparing / Ready</h3><p>Being made / prepared for pickup or serving.</p></div>
+        <div class="card"><h3>Completed / Cancelled</h3><p>Fulfilled / stopped with a recorded reason where provided.</p></div>
+      </div>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>07 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Billing &amp; payments</span></div>
+    <div class="page-content">
+      <p class="eyebrow">07 · SETTLE THE BILL</p>
+      <h1>Create invoices and record payment</h1>
+      <p class="lead">Billing records what the customer owes and what the shop has collected. PressPilot helps staff track settlement; it does not itself collect a card or UPI payment from the customer.</p>
+
+      <h2>Create a bill from Orders</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Find the served order</h3><p>In <strong>Orders</strong>, locate an unpaid or partially paid order with status Served or Completed.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Select “Create invoice &amp; bill”</h3><p>PressPilot creates an invoice linked to the order and opens the payment form with the outstanding balance filled in.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Enter the amount received</h3><p>Enter the full amount or a partial amount. Choose Cash, UPI, Card, or Other. Add a transaction or receipt reference if useful.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Record the payment</h3><p>Select <strong>Record payment</strong>. The invoice, order payment status, and table balance refresh. Record any later instalment against the open invoice.</p></div></div>
+      </div>
+
+      <h2>Or use the Billing page</h2>
+      <p>Billing lists orders ready to bill, open invoices, and settled invoices. Create an invoice from a ready-to-bill group; orders at the same table can be combined where shown. Open an invoice to review its details or record another payment.</p>
+
+      <div class="three-col">
+        <div class="card"><span class="card-mark">01</span><h3>Unpaid</h3><p>No payment has been recorded yet. The balance remains due.</p></div>
+        <div class="card"><span class="card-mark">½</span><h3>Partial</h3><p>Some payment is recorded. The remaining balance is still due.</p></div>
+        <div class="card"><span class="card-mark">✓</span><h3>Paid</h3><p>The invoice is settled. Its outstanding balance is zero.</p></div>
+      </div>
+
+      <div class="callout warn"><strong>Important:</strong> “Record payment” is a shop ledger action. First collect the money using your normal in-person payment process, then record the amount and method accurately. Choosing UPI or Card here does not initiate a payment or verify a bank transaction.</div>
+
+      <h2>Table balances</h2>
+      <p>Tables &amp; QR shows the amount to settle for a table when there are unpaid eligible orders or an open invoice. When payment is recorded and the invoice is settled, the outstanding amount is removed from the table card.</p>
+
+      <div class="callout"><strong>Good cash-desk habit:</strong> verify the order and invoice, confirm the amount received, select the correct method, and enter a reference for digital transactions when available. Never record a payment that has not actually been received.</div>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>08 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Optional tools</span></div>
+    <div class="page-content">
+      <p class="eyebrow">08 · INVENTORY, REPORTS &amp; UPDATES</p>
+      <h1>Grow into the other tools</h1>
+      <p class="lead">The shop can take menu orders without inventory. Add stock tracking when you have ingredient quantities and recipes ready to maintain.</p>
+
+      <h2>Inventory setup (optional)</h2>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><div><h3>Add stock items</h3><p>In <strong>Inventory → Stock</strong>, create ingredients such as oranges, milk, or cups. Choose a unit and a low-stock/reorder threshold.</p></div></div>
+        <div class="step"><span class="step-num">2</span><div><h3>Record supplier and incoming stock</h3><p>Add suppliers if useful. Use <strong>Receive</strong> when a purchase arrives to increase the on-hand quantity and keep a stock movement record.</p></div></div>
+        <div class="step"><span class="step-num">3</span><div><h3>Set recipes for menu products</h3><p>In <strong>Recipes</strong>, link a menu product to each ingredient and enter how much one product consumes. Check units and quantities carefully.</p></div></div>
+        <div class="step"><span class="step-num">4</span><div><h3>Enable automatic stock tracking</h3><p>An owner or manager can turn on automatic tracking after recipes and stock are correct. Ingredients are deducted when orders are placed and restored on cancellation.</p></div></div>
+      </div>
+      <div class="callout warn"><strong>Do this last:</strong> automatic tracking is off by default. Orders that need more stock are rejected unless the owner/manager enables negative stock. Confirm recipes, current stock, and units before turning tracking on.</div>
+
+      <h2>Reports</h2>
+      <p>Owners and managers can choose a 7-, 30-, or 90-day period to review order count, gross order value, average order value, cancellations, daily value, and top products. Use <strong>Export CSV</strong> to save the daily breakdown and top-product list.</p>
+      <p class="small-note">Report order value is based on orders, not payment settlement; cancelled orders are excluded from value and product totals.</p>
+
+      <h2>Notifications</h2>
+      <p>The Notifications page keeps recent order activity and shop updates. Unread items are marked; staff can mark one or all as read. Notifications are workspace updates, not SMS or push messages sent to a personal phone.</p>
+
+      <h2>Shop settings recap</h2>
+      <div class="two-col">
+        <div class="card"><h3>Branding</h3><p>Update the customer menu logo and banner from Shop settings.</p></div>
+        <div class="card"><h3>Public menu</h3><p>Copy your menu link from Shop settings to share it online or with pickup customers.</p></div>
+      </div>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>09 / 10</span></div>
+  </section>
+
+  <section class="page">
+    <div class="topline"><strong>PressPilot</strong><span>Launch checklist &amp; help</span></div>
+    <div class="page-content">
+      <p class="eyebrow">09 · READY TO OPEN</p>
+      <h1>Launch checklist</h1>
+      <p class="lead">Use this checklist before customers place live orders. Start with the essentials; inventory, reports, and branding can be completed later.</p>
+
+      <div class="checklist">
+        <div class="check"><i></i><span>Owner account works and shop workspace is created.</span></div>
+        <div class="check"><i></i><span>Shop name, phone, address, and public menu link are correct.</span></div>
+        <div class="check"><i></i><span>Menu categories and products are in place.</span></div>
+        <div class="check"><i></i><span>Product prices, variants, availability, and photos are checked.</span></div>
+        <div class="check"><i></i><span>Every table has the correct label and a tested QR code.</span></div>
+        <div class="check"><i></i><span>A test customer order appears in Orders.</span></div>
+        <div class="check"><i></i><span>Staff know who accepts, prepares, completes, and bills orders.</span></div>
+        <div class="check"><i></i><span>Payment recording is understood as a ledger action, not online collection.</span></div>
+      </div>
+
+      <h2>Quick troubleshooting</h2>
+      <table class="trouble-table">
+        <thead><tr><th>If you see…</th><th>Try this</th></tr></thead>
+        <tbody>
+          <tr><td>“We can’t find this menu”</td><td>Confirm the exact Public menu URL in Shop settings and that the shop/menu is active.</td></tr>
+          <tr><td>A product is missing</td><td>Open Menu, check that the product is saved, is marked Available on menu, and is assigned to the correct category.</td></tr>
+          <tr><td>A table QR opens the wrong table</td><td>Use the QR on that table’s card, reprint it, and scan the printed code before placing it at the table.</td></tr>
+          <tr><td>No order appears</td><td>Confirm checkout reached the order confirmation screen; refresh Orders and check the internet connection. If it persists, contact the PressPilot administrator.</td></tr>
+          <tr><td>Order sound is silent</td><td>Check the speaker control, browser/site audio permission, device volume, and that the dashboard is open.</td></tr>
+          <tr><td>Billing or reports fail to load</td><td>Check the network and account role. Ask your PressPilot administrator to confirm the shop deployment is up to date.</td></tr>
+          <tr><td>Rewards show zero visits</td><td>Only completed orders count. Check that the customer used the same phone number at this shop; phone formatting is normalized for common country-code formats.</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Key terms</h2>
+      <div class="two-col">
+        <div class="card"><h3>Workspace</h3><p>Your private shop area and its menu, tables, orders, bills, and settings.</p></div>
+        <div class="card"><h3>Public menu</h3><p>The customer-facing page opened by your shop link or a table QR code.</p></div>
+        <div class="card"><h3>Order status</h3><p>The service stage, from new through preparation and handoff.</p></div>
+        <div class="card"><h3>Invoice balance</h3><p>Invoice total minus payments recorded so far.</p></div>
+      </div>
+
+      <div class="callout"><strong>Need help?</strong> Contact the person or team who provided your PressPilot website address. Include your shop name, the page you were using, and what you expected to happen. Do not send passwords or payment details.</div>
+    </div>
+    <div class="page-footer"><span>PRESSPILOT · SHOP SETUP GUIDE</span><span>10 / 10</span></div>
+  </section>
+</body>
+</html>

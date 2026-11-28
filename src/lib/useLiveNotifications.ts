@@ -1,13 +1,19 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { toast } from 'sonner'
 import { supabase } from './supabase'
+
+export type LiveNotificationStatus = 'connecting' | 'connected' | 'disconnected' | 'disabled'
 
 export function useLiveNotifications(shopId: string) {
   const queryClient = useQueryClient()
+  const [status, setStatus] = useState<LiveNotificationStatus>(supabase ? 'connecting' : 'disabled')
 
   useEffect(() => {
-    if (!supabase) return
+    if (!supabase) {
+      setStatus('disabled')
+      return
+    }
+    setStatus('connecting')
     const channel = supabase
       .channel(`live-notifications:${shopId}`)
       .on('postgres_changes', {
@@ -20,8 +26,10 @@ export function useLiveNotifications(shopId: string) {
         void queryClient.invalidateQueries({ queryKey: ['notification-count', shopId] })
       })
       .subscribe((status) => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          toast.error('Live notifications disconnected. Check your connection.')
+        if (status === 'SUBSCRIBED') {
+          setStatus('connected')
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+          setStatus('disconnected')
         }
       })
 
@@ -29,4 +37,6 @@ export function useLiveNotifications(shopId: string) {
       void supabase?.removeChannel(channel)
     }
   }, [queryClient, shopId])
+
+  return status
 }
