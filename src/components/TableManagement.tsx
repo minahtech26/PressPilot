@@ -186,21 +186,104 @@ export function TableManagement({ shop, role }: { shop: Shop; role: ShopRole }) 
     return `${appUrl}/menu/${encodeURIComponent(shop.slug)}?table=${encodeURIComponent(table.id)}`
   }
 
-  function downloadQr(table: DiningTable) {
+  async function downloadQr(table: DiningTable) {
     const qr = document.querySelector<SVGElement>(`[data-qr-id="${table.id}"] svg`)
     if (!qr) {
       toast.error('QR code is not ready to download.')
       return
     }
-    const svg = qr.cloneNode(true) as SVGElement
-    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    const blob = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' })
-    const objectUrl = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = objectUrl
-    anchor.download = `${shop.slug}-table-${table.table_number}.svg`
-    anchor.click()
-    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+    const qrSvg = qr.cloneNode(true) as SVGElement
+    qrSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    qrSvg.setAttribute('width', '600')
+    qrSvg.setAttribute('height', '600')
+    const qrUrl = URL.createObjectURL(new Blob(
+      [new XMLSerializer().serializeToString(qrSvg)],
+      { type: 'image/svg+xml;charset=utf-8' },
+    ))
+    const qrImage = new Image()
+    qrImage.onload = () => URL.revokeObjectURL(qrUrl)
+    qrImage.onerror = () => URL.revokeObjectURL(qrUrl)
+    qrImage.src = qrUrl
+
+    try {
+      await qrImage.decode()
+      const canvas = document.createElement('canvas')
+      canvas.width = 1080
+      canvas.height = 1350
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Your browser could not prepare the QR poster.')
+
+      context.fillStyle = '#f2f7ef'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.fillStyle = '#dfeede'
+      context.beginPath()
+      context.arc(970, 130, 170, 0, Math.PI * 2)
+      context.fill()
+      context.fillStyle = '#e6f0df'
+      context.beginPath()
+      context.arc(110, 1250, 190, 0, Math.PI * 2)
+      context.fill()
+
+      context.textAlign = 'center'
+      context.fillStyle = '#54845d'
+      context.font = '700 27px Arial, sans-serif'
+      context.fillText('FRESHLY MADE FOR YOU', 540, 130)
+      context.fillStyle = '#173b2d'
+      context.font = '700 70px Arial, sans-serif'
+      context.fillText('Scan to order', 540, 235)
+      context.fillStyle = '#65766a'
+      context.font = '32px Arial, sans-serif'
+      context.fillText('Choose your favourites. We’ll make them fresh.', 540, 295)
+
+      context.fillStyle = '#ffffff'
+      context.beginPath()
+      context.roundRect(185, 345, 710, 710, 38)
+      context.fill()
+      context.drawImage(qrImage, 240, 400, 600, 600)
+
+      context.fillStyle = '#54845d'
+      context.font = '600 27px Arial, sans-serif'
+      context.fillText(`TABLE ${table.table_number}`, 540, 1120)
+      context.fillStyle = '#173b2d'
+      context.font = '700 54px Arial, sans-serif'
+      const words = shop.name.trim().split(/\s+/)
+      const lines: string[] = []
+      let line = ''
+      for (const word of words) {
+        const candidate = line ? `${line} ${word}` : word
+        if (context.measureText(candidate).width > 900 && line) {
+          lines.push(line)
+          line = word
+        } else {
+          line = candidate
+        }
+      }
+      if (line) lines.push(line)
+      const visibleLines = lines.length > 2 ? [`${lines[0]} ${lines.slice(1).join(' ')}`] : lines
+      visibleLines.forEach((nameLine, index) => {
+        let output = nameLine
+        while (context.measureText(output).width > 950 && output.length > 4) {
+          output = `${output.slice(0, -4).trimEnd()}…`
+        }
+        context.fillText(output, 540, 1190 + index * 64)
+      })
+
+      const poster = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((blob) => {
+          if (blob) resolve(blob)
+          else reject(new Error('Your browser could not export the QR poster image.'))
+        }, 'image/png')
+      })
+      const posterUrl = URL.createObjectURL(poster)
+      const anchor = document.createElement('a')
+      anchor.href = posterUrl
+      anchor.download = `${shop.slug}-table-${table.table_number}-qr.png`
+      anchor.click()
+      window.setTimeout(() => URL.revokeObjectURL(posterUrl), 1000)
+    } catch (error) {
+      URL.revokeObjectURL(qrUrl)
+      toast.error(error instanceof Error ? error.message : 'QR poster could not be downloaded.')
+    }
   }
 
   function printAllQrs() {
