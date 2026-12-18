@@ -18,6 +18,7 @@ import {
   Clock3,
   CreditCard,
   DoorOpen,
+  Download,
   Eye,
   EyeOff,
   FileText,
@@ -98,6 +99,88 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 }
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
+}
+
+function isStandaloneApp() {
+  const standaloneNavigator = navigator as Navigator & { standalone?: boolean }
+  return window.matchMedia('(display-mode: standalone)').matches || standaloneNavigator.standalone === true
+}
+
+function PwaInstallPrompt() {
+  const [ready, setReady] = useState(false)
+  const [installed, setInstalled] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
+  const [showInstructions, setShowInstructions] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null)
+
+  useEffect(() => {
+    setInstalled(isStandaloneApp())
+    setReady(true)
+
+    function onBeforeInstall(event: Event) {
+      event.preventDefault()
+      setInstallPrompt(event as BeforeInstallPromptEvent)
+    }
+
+    function onInstalled() {
+      setInstalled(true)
+      setInstallPrompt(null)
+    }
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  if (!ready || installed || dismissed) return null
+
+  const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
+  async function installApp() {
+    if (!installPrompt) {
+      setShowInstructions(true)
+      return
+    }
+
+    await installPrompt.prompt()
+    const choice = await installPrompt.userChoice
+    setInstallPrompt(null)
+    if (choice.outcome === 'accepted') setInstalled(true)
+    else setShowInstructions(true)
+  }
+
+  return (
+    <aside className="pwa-install-banner" aria-label="Install PressPilot">
+      <img src="/pwa-icon.svg" alt="" />
+      <div className="pwa-install-copy">
+        <strong>Get PressPilot on this device</strong>
+        <span>Install the app for quicker access from your home screen or desktop.</span>
+        {showInstructions && <span className="pwa-install-instructions">
+          {isAppleMobile
+            ? 'In Safari, tap Share, then choose “Add to Home Screen”.'
+            : installPrompt
+              ? 'Choose Install app to add PressPilot to this device.'
+              : 'Open your browser menu and choose “Install PressPilot” or “Add to Home Screen”. Installation requires the secure HTTPS website.'}
+        </span>}
+      </div>
+      <button className="button button-primary button-small" onClick={() => {
+        if (showInstructions) setDismissed(true)
+        else void installApp()
+      }}>
+        {showInstructions ? 'Got it' : <><Download size={14} />{installPrompt ? 'Install app' : 'How to install'}</>}
+      </button>
+      <button className="pwa-install-dismiss" onClick={() => setDismissed(true)} aria-label="Dismiss install prompt"><X size={16} /></button>
+    </aside>
+  )
+}
+
 function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [authLoading, setAuthLoading] = useState(Boolean(supabase))
@@ -152,10 +235,12 @@ function App() {
     },
   })
 
-  if (!isSupabaseConfigured) return <SetupPage />
-  if (authLoading) return <LoadingPage />
+  if (!isSupabaseConfigured) return <><PwaInstallPrompt /><SetupPage /></>
+  if (authLoading) return <><PwaInstallPrompt /><LoadingPage /></>
 
   return (
+    <>
+    <PwaInstallPrompt />
     <Routes>
       <Route path="/menu/:shopSlug/order/:orderId" element={<Suspense fallback={<LoadingPage />}><PublicOrderConfirmation /></Suspense>} />
       <Route path="/menu/:shopSlug" element={<Suspense fallback={<LoadingPage />}><PublicMenu /></Suspense>} />
@@ -200,6 +285,7 @@ function App() {
       />
       <Route path="*" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
     </Routes>
+    </>
   )
 }
 
